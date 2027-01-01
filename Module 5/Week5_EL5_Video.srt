@@ -1,0 +1,274 @@
+﻿1
+00:00:00,000 --> 00:00:10,000
+Use the guide to load the inference image into the Kubernetes
+cluster and check that CPU metrics are available.
+
+2
+00:00:10,000 --> 00:00:18,000
+Open two terminals. Start the monitoring script on the right
+and enter deployment commands on the left.
+
+3
+00:00:18,000 --> 00:00:26,000
+Apply namespace-and-app.yaml. The Deployment keeps two copies
+of the prediction API running in ai-lab.
+
+4
+00:00:26,000 --> 00:00:34,000
+Check READY on the left. The Deployment shows 2/2, and each
+Pod has one ready container.
+
+5
+00:00:34,000 --> 00:00:42,000
+The Service gives both Pods one address. A temporary client
+inside the cluster can reach it on port 8001.
+
+6
+00:00:42,000 --> 00:00:51,000
+Send the Whitefield property details to /predict. The API
+uses the trained model to estimate a price.
+
+7
+00:00:51,000 --> 00:00:59,000
+Check the response on the left. HTTP 200 confirms success,
+and model v1 estimates ₹87.46 lakh.
+
+8
+00:00:59,000 --> 00:01:07,000
+Apply hpa.yaml. The Horizontal Pod Autoscaler, or HPA,
+adjusts how many copies of the API run.
+
+9
+00:01:07,000 --> 00:01:15,000
+The recording shows “unchanged” because these settings were
+already applied. Check the live HPA values next.
+
+10
+00:01:15,000 --> 00:01:23,000
+Read TARGETS as current CPU utilisation followed by the
+target. Wait for a number before starting traffic.
+
+11
+00:01:23,000 --> 00:01:31,000
+The minimum is two Pods and the maximum is four. Record how
+many are ready before the test.
+
+12
+00:01:31,000 --> 00:01:39,000
+The ConfigMap makes the Python test script available to a
+temporary Pod called load-gen.
+
+13
+00:01:39,000 --> 00:01:47,000
+The client sends repeated prediction requests through the
+Service. Follow its progress in the left pane.
+
+14
+00:01:47,000 --> 00:01:55,000
+Watch the successful request count rise. Check err and
+timeout to see whether requests are failing.
+
+15
+00:01:55,000 --> 00:02:03,000
+Compare CPU usage with the 60% target on the right. The HPA
+can request more replicas as CPU use rises.
+
+16
+00:02:03,000 --> 00:02:11,000
+Watch the two new Pod names on the right. Each new copy must
+load the model and pass its health check.
+
+17
+00:02:11,000 --> 00:02:19,000
+A Pod can show Running while READY still reads 0/1. Wait for
+the readiness check to pass.
+
+18
+00:02:19,000 --> 00:02:27,000
+All four Pods now show 1/1. The AGE column identifies the two
+younger copies that joined under load.
+
+19
+00:02:27,000 --> 00:02:35,000
+Why can CPU utilisation exceed 100%? The HPA measures usage
+against the CPU requested for each Pod.
+
+20
+00:02:35,000 --> 00:02:43,000
+Each Pod requests 100 millicores. An average of 414
+millicores would display as 414% of that request.
+
+21
+00:02:43,000 --> 00:02:51,000
+The HPA has reached its ceiling of four replicas. Requests
+continue even while CPU stays above target.
+
+22
+00:02:51,000 --> 00:02:59,000
+Check the final client summary. All 13,158 requests succeeded
+during the 75-second test.
+
+23
+00:02:59,000 --> 00:03:07,000
+Divide successful requests by elapsed seconds. This run
+delivered 175.44 successful predictions per second.
+
+24
+00:03:07,000 --> 00:03:15,000
+The client has finished. Delete its Pod and keep the
+ConfigMap so the next experiment can use the same script.
+
+25
+00:03:15,000 --> 00:03:24,000
+Watch CPU fall on the right. The HPA waits before removing
+replicas so a brief pause does not trigger a scale-down.
+
+26
+00:03:24,000 --> 00:03:34,000
+The recording ends with four replicas. A separate trial log
+first shows two again at the 330-second check.
+
+27
+00:03:34,000 --> 00:03:44,000
+For your own run, record the starting count, the peak number
+of ready Pods and the time it takes to return to two.
+
+28
+00:03:44,000 --> 00:03:54,000
+Run two trials at each limit. Compare successful requests per
+second and the response time for 95% of requests.
+
+29
+00:03:54,000 --> 00:04:03,000
+Remove the HPA and set the Deployment to two replicas. This
+keeps the number of Pods fixed during the comparison.
+
+30
+00:04:03,000 --> 00:04:11,000
+The right pane may report no HPA resources. Check the Pod
+list below it to confirm the API is still running.
+
+31
+00:04:11,000 --> 00:04:20,000
+Start run-benchmark.ps1 once. It tests the 250m limit twice,
+then automatically runs two trials at 1000m.
+
+32
+00:04:20,000 --> 00:04:29,000
+The script updates the Deployment. Kubernetes replaces the
+Pods so each new copy starts with the new CPU limit.
+
+33
+00:04:29,000 --> 00:04:38,000
+Wait for the rollout to finish. The monitor can briefly show
+incomplete results while the Pods are being replaced.
+
+34
+00:04:38,000 --> 00:04:47,000
+Look for two ready Pods. An older Pod may briefly appear as
+Terminating as it leaves the Service.
+
+35
+00:04:47,000 --> 00:04:56,000
+Each trial starts with five seconds of warm-up. The script
+excludes those responses from the measured results.
+
+36
+00:04:56,000 --> 00:05:05,000
+Eight clients send requests for 25 measured seconds. The
+five-second timeout stays the same in every trial.
+
+37
+00:05:05,000 --> 00:05:14,000
+CPU_SAMPLE shows how much CPU each Pod used at a sampling
+point. Compare the readings with the 250m limit.
+
+38
+00:05:14,000 --> 00:05:23,000
+Throughput counts successful predictions per second. Latency
+measures how long a client waits for a response.
+
+39
+00:05:23,000 --> 00:05:32,000
+In the first trial, 1,772 requests succeed in 25 seconds.
+That gives 70.88 successful requests per second.
+
+40
+00:05:32,000 --> 00:05:41,000
+The first p95 is 275.98 ms. About 95% of successful requests
+finished within that time.
+
+41
+00:05:41,000 --> 00:05:50,000
+Keep both trials. A repeated test can give slightly different
+results under the same conditions.
+
+42
+00:05:50,000 --> 00:05:59,000
+The second 250m trial reaches 67.24 requests per second.
+Check the error count before comparing the rates.
+
+43
+00:05:59,000 --> 00:06:08,000
+The script raises the limit to 1000m per Pod. Each Pod still
+requests 100m and uses one application worker.
+
+44
+00:06:08,000 --> 00:06:17,000
+The same model now runs with a higher CPU ceiling. Wait for
+both replacement Pods to become ready.
+
+45
+00:06:17,000 --> 00:06:26,000
+Compare the new Pod names and CPU readings on the right. A
+limit tells you how much CPU a Pod may use.
+
+46
+00:06:26,000 --> 00:06:35,000
+The measured usage can be lower than the limit. The benchmark
+samples CPU twice during each timed run.
+
+47
+00:06:35,000 --> 00:06:44,000
+Watch for the first 1000m summary. Compare its successful
+request count with the 1,772 from the first 250m run.
+
+48
+00:06:44,000 --> 00:06:53,000
+The first 1000m trial reaches 263.04 requests per second. Its
+p95 response time falls to 56.17 ms.
+
+49
+00:06:53,000 --> 00:07:02,000
+The second trial repeats the workload. Check whether the
+higher throughput and lower latency hold up.
+
+50
+00:07:02,000 --> 00:07:11,000
+Look at both Pod readings. The faster configuration uses more
+CPU, which may matter on a shared machine.
+
+51
+00:07:11,000 --> 00:07:22,000
+The script saves a summary in the results folder. Use all
+four trials to decide which limit suits the workload.
+
+52
+00:07:22,000 --> 00:07:30,000
+Read across each row. Which CPU limit meets both requirements
+in both trials?
+
+53
+00:07:30,000 --> 00:07:38,000
+Both 1000m runs pass. Both 250m runs fall below the
+throughput target and exceed the latency target.
+
+54
+00:07:38,000 --> 00:07:44,000
+For this workload, the higher CPU limit served more requests
+and reduced p95 latency. It also used more CPU.
+
+55
+00:07:44,000 --> 00:07:50,000
+Record your own peak replica count and trial results. Which
+CPU limit would you choose, and why?
